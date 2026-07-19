@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- Login Form ---------- */
   const loginForm = document.getElementById('login-form');
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const { isValid, data } = App.FormValidator.validate(loginForm);
 
@@ -59,14 +59,38 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.classList.add('btn-loading');
         btn.textContent = 'Logging in...';
 
-        // Simulate API call
-        setTimeout(() => {
-          App.Toast.success('Welcome back!', 'You have logged in successfully.');
-          // Navigate to dashboard
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: data.email,
+              password: data.password
+            })
+          });
+
+          const result = await res.json();
+          if (!res.ok) {
+            btn.classList.remove('btn-loading');
+            btn.textContent = 'Sign In';
+            App.Toast.error('Login Failed', result.error || 'Invalid credentials');
+            return;
+          }
+
+          // Save active user ID and details
+          localStorage.setItem('ef_active_user_id', result.id);
+          Store.user.update(result);
+
+          App.Toast.success('Welcome back!', `Logged in as ${result.name}.`);
           setTimeout(() => {
             window.location.href = 'dashboard.html';
-          }, 500);
-        }, 1500);
+          }, 600);
+        } catch (err) {
+          console.error(err);
+          btn.classList.remove('btn-loading');
+          btn.textContent = 'Sign In';
+          App.Toast.error('Network Error', 'Could not connect to authentication server');
+        }
       }
     });
   }
@@ -74,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- Register Form ---------- */
   const registerForm = document.getElementById('register-form');
   if (registerForm) {
-    registerForm.addEventListener('submit', (e) => {
+    registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const { isValid, data } = App.FormValidator.validate(registerForm);
 
@@ -90,19 +114,39 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.classList.add('btn-loading');
         btn.textContent = 'Creating account...';
 
-        // Simulate API call
-        setTimeout(() => {
-          // Update user in store
-          Store.user.update({
-            name: data.fullname,
-            email: data.email
+        try {
+          const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: data.fullname,
+              email: data.email,
+              password: data.password
+            })
           });
 
-          App.Toast.success('Account Created!', 'Welcome to ExpenseFlow AI.');
+          const result = await res.json();
+          if (!res.ok) {
+            btn.classList.remove('btn-loading');
+            btn.textContent = 'Create Account';
+            App.Toast.error('Registration Failed', result.error || 'Could not register account');
+            return;
+          }
+
+          // Save active user ID and details
+          localStorage.setItem('ef_active_user_id', result.id);
+          Store.user.update(result);
+
+          App.Toast.success('Account Created!', 'Your credentials have been stored in the Supabase database.');
           setTimeout(() => {
             window.location.href = 'otp-verification.html';
-          }, 500);
-        }, 1500);
+          }, 600);
+        } catch (err) {
+          console.error(err);
+          btn.classList.remove('btn-loading');
+          btn.textContent = 'Create Account';
+          App.Toast.error('Network Error', 'Could not connect to authentication server');
+        }
       }
     });
   }

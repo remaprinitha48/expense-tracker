@@ -33,6 +33,7 @@ async function setup() {
         id VARCHAR(50) PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
         email VARCHAR(100) NOT NULL UNIQUE,
+        password VARCHAR(255) NOT NULL,
         avatar VARCHAR(255),
         currency VARCHAR(10) DEFAULT 'USD',
         join_date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -156,9 +157,9 @@ async function setup() {
     console.log('Inserting seed user...');
     const userId = 'u1';
     await client.query(`
-      INSERT INTO users (id, name, email, avatar, currency, join_date)
-      VALUES ($1, $2, $3, $4, $5, $6)
-    `, [userId, 'Alex Johnson', 'alex@example.com', null, 'USD', new Date('2025-01-15').toISOString()]);
+      INSERT INTO users (id, name, email, password, avatar, currency, join_date)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+    `, [userId, 'Alex Johnson', 'alex@example.com', 'password123', null, 'USD', new Date('2025-01-15').toISOString()]);
 
     console.log('Inserting seed settings...');
     await client.query(`

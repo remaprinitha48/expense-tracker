@@ -55,9 +55,14 @@ const Store = (() => {
     }
   };
 
+  const getActiveUserId = () => {
+    return localStorage.getItem('ef_active_user_id') || 'u1';
+  };
+
   /* ---------- API Services ---------- */
   const loadFromAPI = async () => {
     try {
+      const activeUserId = getActiveUserId();
       const endpoints = [
         '/api/user',
         '/api/settings',
@@ -70,7 +75,9 @@ const Store = (() => {
       ];
 
       const [user, settings, expenses, income, budgets, goals, bills, notifications] = await Promise.all(
-        endpoints.map(url => fetch(url).then(res => {
+        endpoints.map(url => fetch(url, {
+          headers: { 'X-User-Id': activeUserId }
+        }).then(res => {
           if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
           return res.json();
         }))
@@ -86,7 +93,7 @@ const Store = (() => {
       cache.notifications = notifications;
 
       apiMode = true;
-      console.log('ExpenseFlow AI connected to Supabase backend API!');
+      console.log(`ExpenseFlow AI connected to Supabase backend API for user ${activeUserId}!`);
       return true;
     } catch (e) {
       console.warn('API Server not detected or connection failed. Falling back to LocalStorage mode.', e);
@@ -97,10 +104,14 @@ const Store = (() => {
 
   const syncWriteToAPI = (endpoint, method, data = null) => {
     if (!apiMode) return;
+    const activeUserId = getActiveUserId();
     
     const options = {
       method,
-      headers: { 'Content-Type': 'application/json' }
+      headers: {
+        'Content-Type': 'application/json',
+        'X-User-Id': activeUserId
+      }
     };
     if (data) {
       options.body = JSON.stringify(data);

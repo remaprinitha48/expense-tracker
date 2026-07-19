@@ -21,17 +21,101 @@ app.use(express.json());
 // Serve static frontend files
 app.use(express.static(path.join(__dirname)));
 
-// Standard user ID for single-tenant / current user session
-const DEFAULT_USER_ID = 'u1';
+// Helper to extract active user ID from headers
+const getUserId = (req) => {
+  return req.headers['x-user-id'] || req.query.userId || 'u1';
+};
 
 /* ============================================================
-   API ENDPOINTS
+   AUTHENTICATION ENDPOINTS
+   ============================================================ */
+
+// Register new user
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: 'Name, email, and password are required' });
+    }
+
+    // Check if email already registered
+    const existing = await pool.query('SELECT * FROM users WHERE email = $1', [email.toLowerCase().trim()]);
+    if (existing.rows.length > 0) {
+      return res.status(400).json({ error: 'An account with this email already exists' });
+    }
+
+    const userId = 'u_' + Date.now() + Math.random().toString(36).substr(2, 4);
+
+    // Create user in database
+    const { rows } = await pool.query(`
+      INSERT INTO users (id, name, email, password, currency)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING id, name, email, avatar, currency, join_date
+    `, [userId, name.trim(), email.toLowerCase().trim(), password, 'USD']);
+
+    const newUser = rows[0];
+
+    // Create default settings for new user
+    await pool.query(`
+      INSERT INTO settings (id, user_id, theme, language, currency, notifications, email_notifications, weekly_report, budget_alerts, date_format)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+    `, ['s_' + userId, userId, 'light', 'en', 'USD', true, true, true, true, 'medium']);
+
+    res.status(201).json({
+      id: newUser.id,
+      name: newUser.name,
+      email: newUser.email,
+      avatar: newUser.avatar,
+      currency: newUser.currency,
+      joinDate: newUser.join_date
+    });
+  } catch (err) {
+    console.error('Registration error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Login existing user
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    const { rows } = await pool.query('SELECT * FROM users WHERE email = $1', [email.toLowerCase().trim()]);
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    const user = rows[0];
+    if (user.password !== password) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    res.json({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar,
+      currency: user.currency,
+      joinDate: user.join_date
+    });
+  } catch (err) {
+    console.error('Login error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/* ============================================================
+   DATA ENDPOINTS
    ============================================================ */
 
 // ---------- User ----------
 app.get('/api/user', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [DEFAULT_USER_ID]);
+    const userId = getUserId(req);
+    const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [userId]);
     if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
     const u = rows[0];
     res.json({
@@ -49,6 +133,7 @@ app.get('/api/user', async (req, res) => {
 
 app.put('/api/user', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { name, email, currency, avatar } = req.body;
     const { rows } = await pool.query(`
       UPDATE users
@@ -59,8 +144,9 @@ app.put('/api/user', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $5
       RETURNING *
-    `, [name, email, currency, avatar, DEFAULT_USER_ID]);
+    `, [name, email, currency, avatar, userId]);
     
+    if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
     const u = rows[0];
     res.json({
       id: u.id,
@@ -78,8 +164,20 @@ app.put('/api/user', async (req, res) => {
 // ---------- Settings ----------
 app.get('/api/settings', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM settings WHERE user_id = $1', [DEFAULT_USER_ID]);
-    if (rows.length === 0) return res.status(404).json({ error: 'Settings not found' });
+    const userId = getUserId(req);
+    const { rows } = await pool.query('SELECT * FROM settings WHERE user_id = $1', [userId]);
+    if (rows.length === 0) {
+      return res.json({
+        theme: 'light',
+        language: 'en',
+        currency: 'USD',
+        notifications: true,
+        emailNotifications: true,
+        weeklyReport: true,
+        budgetAlerts: true,
+        dateFormat: 'medium'
+      });
+    }
     const s = rows[0];
     res.json({
       theme: s.theme,
@@ -98,6 +196,7 @@ app.get('/api/settings', async (req, res) => {
 
 app.put('/api/settings', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { theme, language, currency, notifications, emailNotifications, weeklyReport, budgetAlerts, dateFormat } = req.body;
     const { rows } = await pool.query(`
       UPDATE settings
@@ -112,8 +211,27 @@ app.put('/api/settings', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE user_id = $9
       RETURNING *
-    `, [theme, language, currency, notifications, emailNotifications, weeklyReport, budgetAlerts, dateFormat, DEFAULT_USER_ID]);
+    `, [theme, language, currency, notifications, emailNotifications, weeklyReport, budgetAlerts, dateFormat, userId]);
     
+    if (rows.length === 0) {
+      // Create if not present
+      const newSettings = await pool.query(`
+        INSERT INTO settings (id, user_id, theme, language, currency, notifications, email_notifications, weekly_report, budget_alerts, date_format)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        RETURNING *
+      `, ['s_' + userId, userId, theme || 'light', language || 'en', currency || 'USD', notifications !== false, emailNotifications !== false, weeklyReport !== false, budgetAlerts !== false, dateFormat || 'medium']);
+      const s = newSettings.rows[0];
+      return res.json({
+        theme: s.theme,
+        language: s.language,
+        currency: s.currency,
+        notifications: s.notifications,
+        emailNotifications: s.email_notifications,
+        weeklyReport: s.weekly_report,
+        budgetAlerts: s.budget_alerts,
+        dateFormat: s.date_format
+      });
+    }
     const s = rows[0];
     res.json({
       theme: s.theme,
@@ -133,7 +251,8 @@ app.put('/api/settings', async (req, res) => {
 // ---------- Expenses ----------
 app.get('/api/expenses', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM expenses WHERE user_id = $1 ORDER BY date DESC', [DEFAULT_USER_ID]);
+    const userId = getUserId(req);
+    const { rows } = await pool.query('SELECT * FROM expenses WHERE user_id = $1 ORDER BY date DESC', [userId]);
     const formatted = rows.map(r => ({
       id: r.id,
       description: r.description,
@@ -150,13 +269,14 @@ app.get('/api/expenses', async (req, res) => {
 
 app.post('/api/expenses', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id, description, category, amount, date, paymentMethod } = req.body;
     const expId = id || ('e_' + Date.now() + Math.random().toString(36).substr(2, 4));
     const { rows } = await pool.query(`
       INSERT INTO expenses (id, user_id, description, category, amount, date, payment_method)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
-    `, [expId, DEFAULT_USER_ID, description, category, amount, date || new Date().toISOString(), paymentMethod]);
+    `, [expId, userId, description, category, amount, date || new Date().toISOString(), paymentMethod]);
     
     const r = rows[0];
     res.status(201).json({
@@ -174,6 +294,7 @@ app.post('/api/expenses', async (req, res) => {
 
 app.put('/api/expenses/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
     const { description, category, amount, date, paymentMethod } = req.body;
     const { rows } = await pool.query(`
@@ -186,7 +307,7 @@ app.put('/api/expenses/:id', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $6 AND user_id = $7
       RETURNING *
-    `, [description, category, amount, date, paymentMethod, id, DEFAULT_USER_ID]);
+    `, [description, category, amount, date, paymentMethod, id, userId]);
 
     if (rows.length === 0) return res.status(404).json({ error: 'Expense not found' });
     const r = rows[0];
@@ -205,8 +326,9 @@ app.put('/api/expenses/:id', async (req, res) => {
 
 app.delete('/api/expenses/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
-    await pool.query('DELETE FROM expenses WHERE id = $1 AND user_id = $2', [id, DEFAULT_USER_ID]);
+    await pool.query('DELETE FROM expenses WHERE id = $1 AND user_id = $2', [id, userId]);
     res.json({ success: true, id });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -216,7 +338,8 @@ app.delete('/api/expenses/:id', async (req, res) => {
 // ---------- Income ----------
 app.get('/api/income', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM income WHERE user_id = $1 ORDER BY date DESC', [DEFAULT_USER_ID]);
+    const userId = getUserId(req);
+    const { rows } = await pool.query('SELECT * FROM income WHERE user_id = $1 ORDER BY date DESC', [userId]);
     const formatted = rows.map(r => ({
       id: r.id,
       description: r.description,
@@ -233,13 +356,14 @@ app.get('/api/income', async (req, res) => {
 
 app.post('/api/income', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id, description, category, amount, date, source } = req.body;
     const incId = id || ('i_' + Date.now() + Math.random().toString(36).substr(2, 4));
     const { rows } = await pool.query(`
       INSERT INTO income (id, user_id, description, category, amount, date, source)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
-    `, [incId, DEFAULT_USER_ID, description, category, amount, date || new Date().toISOString(), source]);
+    `, [incId, userId, description, category, amount, date || new Date().toISOString(), source]);
     
     const r = rows[0];
     res.status(201).json({
@@ -257,6 +381,7 @@ app.post('/api/income', async (req, res) => {
 
 app.put('/api/income/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
     const { description, category, amount, date, source } = req.body;
     const { rows } = await pool.query(`
@@ -269,7 +394,7 @@ app.put('/api/income/:id', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $6 AND user_id = $7
       RETURNING *
-    `, [description, category, amount, date, source, id, DEFAULT_USER_ID]);
+    `, [description, category, amount, date, source, id, userId]);
 
     if (rows.length === 0) return res.status(404).json({ error: 'Income not found' });
     const r = rows[0];
@@ -288,8 +413,9 @@ app.put('/api/income/:id', async (req, res) => {
 
 app.delete('/api/income/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
-    await pool.query('DELETE FROM income WHERE id = $1 AND user_id = $2', [id, DEFAULT_USER_ID]);
+    await pool.query('DELETE FROM income WHERE id = $1 AND user_id = $2', [id, userId]);
     res.json({ success: true, id });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -299,7 +425,8 @@ app.delete('/api/income/:id', async (req, res) => {
 // ---------- Budgets ----------
 app.get('/api/budgets', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM budgets WHERE user_id = $1', [DEFAULT_USER_ID]);
+    const userId = getUserId(req);
+    const { rows } = await pool.query('SELECT * FROM budgets WHERE user_id = $1', [userId]);
     const formatted = rows.map(r => ({
       id: r.id,
       category: r.category,
@@ -314,6 +441,7 @@ app.get('/api/budgets', async (req, res) => {
 
 app.post('/api/budgets', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id, category, amount, period } = req.body;
     const budId = id || ('b_' + Date.now() + Math.random().toString(36).substr(2, 4));
     const { rows } = await pool.query(`
@@ -322,7 +450,7 @@ app.post('/api/budgets', async (req, res) => {
       ON CONFLICT (user_id, category) DO UPDATE
       SET amount = EXCLUDED.amount, updated_at = CURRENT_TIMESTAMP
       RETURNING *
-    `, [budId, DEFAULT_USER_ID, category, amount, period || 'monthly']);
+    `, [budId, userId, category, amount, period || 'monthly']);
     
     const r = rows[0];
     res.status(201).json({
@@ -338,6 +466,7 @@ app.post('/api/budgets', async (req, res) => {
 
 app.put('/api/budgets/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
     const { category, amount, period } = req.body;
     const { rows } = await pool.query(`
@@ -348,7 +477,7 @@ app.put('/api/budgets/:id', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $4 AND user_id = $5
       RETURNING *
-    `, [category, amount, period, id, DEFAULT_USER_ID]);
+    `, [category, amount, period, id, userId]);
 
     if (rows.length === 0) return res.status(404).json({ error: 'Budget not found' });
     const r = rows[0];
@@ -365,8 +494,9 @@ app.put('/api/budgets/:id', async (req, res) => {
 
 app.delete('/api/budgets/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
-    await pool.query('DELETE FROM budgets WHERE id = $1 AND user_id = $2', [id, DEFAULT_USER_ID]);
+    await pool.query('DELETE FROM budgets WHERE id = $1 AND user_id = $2', [id, userId]);
     res.json({ success: true, id });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -376,7 +506,8 @@ app.delete('/api/budgets/:id', async (req, res) => {
 // ---------- Savings Goals ----------
 app.get('/api/goals', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM goals WHERE user_id = $1 ORDER BY created_at DESC', [DEFAULT_USER_ID]);
+    const userId = getUserId(req);
+    const { rows } = await pool.query('SELECT * FROM goals WHERE user_id = $1 ORDER BY created_at DESC', [userId]);
     const formatted = rows.map(r => ({
       id: r.id,
       name: r.name,
@@ -394,13 +525,14 @@ app.get('/api/goals', async (req, res) => {
 
 app.post('/api/goals', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id, name, targetAmount, currentAmount, deadline, icon, color } = req.body;
     const goalId = id || ('g_' + Date.now() + Math.random().toString(36).substr(2, 4));
     const { rows } = await pool.query(`
       INSERT INTO goals (id, user_id, name, target_amount, current_amount, deadline, icon, color)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING *
-    `, [goalId, DEFAULT_USER_ID, name, targetAmount, currentAmount || 0, deadline, icon, color]);
+    `, [goalId, userId, name, targetAmount, currentAmount || 0, deadline, icon, color]);
     
     const r = rows[0];
     res.status(201).json({
@@ -419,6 +551,7 @@ app.post('/api/goals', async (req, res) => {
 
 app.put('/api/goals/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
     const { name, targetAmount, currentAmount, deadline, icon, color } = req.body;
     const { rows } = await pool.query(`
@@ -432,7 +565,7 @@ app.put('/api/goals/:id', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $7 AND user_id = $8
       RETURNING *
-    `, [name, targetAmount, currentAmount, deadline, icon, color, id, DEFAULT_USER_ID]);
+    `, [name, targetAmount, currentAmount, deadline, icon, color, id, userId]);
 
     if (rows.length === 0) return res.status(404).json({ error: 'Goal not found' });
     const r = rows[0];
@@ -452,8 +585,9 @@ app.put('/api/goals/:id', async (req, res) => {
 
 app.delete('/api/goals/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
-    await pool.query('DELETE FROM goals WHERE id = $1 AND user_id = $2', [id, DEFAULT_USER_ID]);
+    await pool.query('DELETE FROM goals WHERE id = $1 AND user_id = $2', [id, userId]);
     res.json({ success: true, id });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -463,7 +597,8 @@ app.delete('/api/goals/:id', async (req, res) => {
 // ---------- Bill Reminders ----------
 app.get('/api/bills', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM bills WHERE user_id = $1 ORDER BY due_date ASC', [DEFAULT_USER_ID]);
+    const userId = getUserId(req);
+    const { rows } = await pool.query('SELECT * FROM bills WHERE user_id = $1 ORDER BY due_date ASC', [userId]);
     const formatted = rows.map(r => ({
       id: r.id,
       name: r.name,
@@ -481,13 +616,14 @@ app.get('/api/bills', async (req, res) => {
 
 app.post('/api/bills', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id, name, amount, dueDate, category, recurring, status } = req.body;
     const billId = id || ('bl_' + Date.now() + Math.random().toString(36).substr(2, 4));
     const { rows } = await pool.query(`
       INSERT INTO bills (id, user_id, name, amount, due_date, category, recurring, status)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING *
-    `, [billId, DEFAULT_USER_ID, name, amount, dueDate, category, recurring !== false, status || 'upcoming']);
+    `, [billId, userId, name, amount, dueDate, category, recurring !== false, status || 'upcoming']);
     
     const r = rows[0];
     res.status(201).json({
@@ -506,6 +642,7 @@ app.post('/api/bills', async (req, res) => {
 
 app.put('/api/bills/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
     const { name, amount, dueDate, category, recurring, status } = req.body;
     const { rows } = await pool.query(`
@@ -519,7 +656,7 @@ app.put('/api/bills/:id', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $7 AND user_id = $8
       RETURNING *
-    `, [name, amount, dueDate, category, recurring, status, id, DEFAULT_USER_ID]);
+    `, [name, amount, dueDate, category, recurring, status, id, userId]);
 
     if (rows.length === 0) return res.status(404).json({ error: 'Bill not found' });
     const r = rows[0];
@@ -539,8 +676,9 @@ app.put('/api/bills/:id', async (req, res) => {
 
 app.delete('/api/bills/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
-    await pool.query('DELETE FROM bills WHERE id = $1 AND user_id = $2', [id, DEFAULT_USER_ID]);
+    await pool.query('DELETE FROM bills WHERE id = $1 AND user_id = $2', [id, userId]);
     res.json({ success: true, id });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -550,7 +688,8 @@ app.delete('/api/bills/:id', async (req, res) => {
 // ---------- Notifications ----------
 app.get('/api/notifications', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM notifications WHERE user_id = $1 ORDER BY date DESC', [DEFAULT_USER_ID]);
+    const userId = getUserId(req);
+    const { rows } = await pool.query('SELECT * FROM notifications WHERE user_id = $1 ORDER BY date DESC', [userId]);
     const formatted = rows.map(r => ({
       id: r.id,
       type: r.type,
@@ -567,13 +706,14 @@ app.get('/api/notifications', async (req, res) => {
 
 app.post('/api/notifications', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id, type, title, message, read, date } = req.body;
     const notifId = id || ('n_' + Date.now() + Math.random().toString(36).substr(2, 4));
     const { rows } = await pool.query(`
       INSERT INTO notifications (id, user_id, type, title, message, read, date)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
-    `, [notifId, DEFAULT_USER_ID, type, title, message, read || false, date || new Date().toISOString()]);
+    `, [notifId, userId, type, title, message, read || false, date || new Date().toISOString()]);
     
     const r = rows[0];
     res.status(201).json({
@@ -591,6 +731,7 @@ app.post('/api/notifications', async (req, res) => {
 
 app.put('/api/notifications/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
     const { read } = req.body;
     const { rows } = await pool.query(`
@@ -599,7 +740,7 @@ app.put('/api/notifications/:id', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $2 AND user_id = $3
       RETURNING *
-    `, [read, id, DEFAULT_USER_ID]);
+    `, [read, id, userId]);
 
     if (rows.length === 0) return res.status(404).json({ error: 'Notification not found' });
     const r = rows[0];
@@ -618,8 +759,9 @@ app.put('/api/notifications/:id', async (req, res) => {
 
 app.delete('/api/notifications/:id', async (req, res) => {
   try {
+    const userId = getUserId(req);
     const { id } = req.params;
-    await pool.query('DELETE FROM notifications WHERE id = $1 AND user_id = $2', [id, DEFAULT_USER_ID]);
+    await pool.query('DELETE FROM notifications WHERE id = $1 AND user_id = $2', [id, userId]);
     res.json({ success: true, id });
   } catch (err) {
     res.status(500).json({ error: err.message });
