@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ExpenseFlow AI — Intelligent personal finance management. Track expenses, manage budgets, and achieve your financial goals with AI-powered insights.">
+  <meta name="keywords" content="expense tracker, personal finance, budget planner, savings goals, financial management">
+  <title>ExpenseFlow AI — Smart Personal Finance Management</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='18'%3EE%3C/text%3E%3C/svg%3E">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       Navigation
+       ============================================================ -->
+  <nav class="landing-nav" id="landing-nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo" aria-label="ExpenseFlow AI Home">
+        <div class="nav-logo-icon">E</div>
+        <span>ExpenseFlow <span class="text-gradient">AI</span></span>
+      </a>
+
+      <div class="nav-links" role="menubar">
+        <a href="#features" role="menuitem">Features</a>
+        <a href="#why" role="menuitem">Why Us</a>
+        <a href="#testimonials" role="menuitem">Testimonials</a>
+        <a href="#pricing" role="menuitem">Pricing</a>
+        <a href="#faq" role="menuitem">FAQ</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-icon theme-toggle" aria-label="Toggle theme" title="Toggle dark mode">
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a href="pages/login.html" class="btn btn-ghost btn-sm hide-mobile">Log In</a>
+        <a href="pages/register.html" class="btn btn-primary btn-sm hide-mobile">Get Started Free</a>
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu" role="menu" aria-label="Mobile navigation">
+    <a href="#features" role="menuitem">Features</a>
+    <a href="#why" role="menuitem">Why Us</a>
+    <a href="#testimonials" role="menuitem">Testimonials</a>
+    <a href="#pricing" role="menuitem">Pricing</a>
+    <a href="#faq" role="menuitem">FAQ</a>
+    <div class="nav-actions">
+      <a href="pages/login.html" class="btn btn-outline btn-lg">Log In</a>
+      <a href="pages/register.html" class="btn btn-primary btn-lg">Get Started Free</a>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Hero Section
+       ============================================================ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-orb hero-orb-3"></div>
+    </div>
+
+    <div class="container-landing">
+      <div class="hero-content">
+        <div class="hero-text">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            AI-Powered Finance Tracking
+          </div>
+
+          <h1>Master Your <span class="text-gradient">Finances</span> with Intelligent Insights</h1>
+
+          <p>Track expenses, manage budgets, and achieve your savings goals. ExpenseFlow AI gives you a complete picture of your financial health with beautiful analytics and smart recommendations.</p>
+
+          <div class="hero-actions">
+            <a href="pages/register.html" class="btn btn-primary btn-xl" id="hero-cta">
+              Start Free Trial
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a href="#features" class="btn btn-outline btn-xl" id="hero-learn-more">
+              Learn More
+            </a>
+          </div>
+
+          <div class="hero-social-proof">
+            <div class="avatar-stack">
+              <div class="avatar-placeholder" style="background: linear-gradient(135deg, #2563EB, #3B82F6);">S</div>
+              <div class="avatar-placeholder" style="background: linear-gradient(135deg, #10B981, #34D399);">M</div>
+              <div class="avatar-placeholder" style="background: linear-gradient(135deg, #F59E0B, #FBBF24);">A</div>
+              <div class="avatar-placeholder" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);">K</div>
+              <div class="avatar-placeholder" style="background: linear-gradient(135deg, #EC4899, #F472B6);">R</div>
+            </div>
+            <div class="rating">
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">Trusted by <strong>25,000+</strong> users</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-dashboard-preview">
+            <div class="preview-header">
+              <div class="preview-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <span class="preview-title">ExpenseFlow Dashboard</span>
+            </div>
+
+            <div class="preview-kpis">
+              <div class="preview-kpi">
+                <div class="preview-kpi-label">Balance</div>
+                <div class="preview-kpi-value" style="color: var(--color-primary-600);">$12,580</div>
+              </div>
+              <div class="preview-kpi">
+                <div class="preview-kpi-label">Income</div>
+                <div class="preview-kpi-value" style="color: var(--color-secondary-500);">$8,500</div>
+              </div>
+              <div class="preview-kpi">
+                <div class="preview-kpi-label">Expenses</div>
+                <div class="preview-kpi-value" style="color: var(--color-danger-500);">$3,240</div>
+              </div>
+            </div>
+
+            <div class="preview-chart" id="preview-chart">
+              <!-- Bars are generated by JS -->
+            </div>
+          </div>
+
+          <!-- Floating cards -->
+          <div class="hero-float-card card-1">
+            <div class="float-card-row">
+              <div class="float-card-icon" style="background: var(--color-secondary-50);">📈</div>
+              <div>
+                <div class="float-card-label">Savings</div>
+                <div class="float-card-value positive">+$2,450</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-float-card card-2">
+            <div class="float-card-row">
+              <div class="float-card-icon" style="background: var(--color-primary-50);">🎯</div>
+              <div>
+                <div class="float-card-label">Budget Goal</div>
+                <div class="float-card-value" style="color: var(--color-primary-600);">72%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Stats Section
+       ============================================================ -->
+  <section class="stats-section" id="stats">
+    <div class="container-landing">
+      <div class="stats-grid">
+        <div class="stat-item scroll-animate">
+          <h3 class="text-gradient" data-counter="25000">0</h3>
+          <p>Active Users</p>
+        </div>
+        <div class="stat-item scroll-animate delay-1">
+          <h3 class="text-gradient" data-counter="2500000">0</h3>
+          <p>Transactions Tracked</p>
+        </div>
+        <div class="stat-item scroll-animate delay-2">
+          <h3 class="text-gradient" data-counter="15000000">0</h3>
+          <p>Money Saved ($)</p>
+        </div>
+        <div class="stat-item scroll-animate delay-3">
+          <h3 class="text-gradient" data-counter="99">0</h3>
+          <p>Uptime (%)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Features Section
+       ============================================================ -->
+  <section class="features-section" id="features">
+    <div class="container-landing">
+      <div class="section-header scroll-animate">
+        <span class="section-badge">✨ Features</span>
+        <h2>Everything You Need to <span class="text-gradient">Manage Money</span></h2>
+        <p>Powerful tools designed to give you complete control over your personal finances.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card scroll-animate">
+          <div class="feature-icon blue">💰</div>
+          <h3>Smart Expense Tracking</h3>
+          <p>Automatically categorize and track every expense. Upload receipts, set recurring transactions, and never lose track of where your money goes.</p>
+        </div>
+
+        <div class="feature-card scroll-animate delay-1">
+          <div class="feature-icon green">📊</div>
+          <h3>Budget Planner</h3>
+          <p>Set monthly budgets per category with visual progress bars. Get alerts when you're approaching limits and stay on track effortlessly.</p>
+        </div>
+
+        <div class="feature-card scroll-animate delay-2">
+          <div class="feature-icon amber">🎯</div>
+          <h3>Savings Goals</h3>
+          <p>Create and track savings goals for vacations, emergencies, or big purchases. Watch your progress grow with beautiful visual indicators.</p>
+        </div>
+
+        <div class="feature-card scroll-animate delay-3">
+          <div class="feature-icon purple">📈</div>
+          <h3>Analytics Dashboard</h3>
+          <p>Visualize your spending patterns with interactive charts. See income vs expenses, category breakdowns, and monthly trends at a glance.</p>
+        </div>
+
+        <div class="feature-card scroll-animate delay-4">
+          <div class="feature-icon rose">🔔</div>
+          <h3>Bill Reminders</h3>
+          <p>Never miss a payment again. Set up reminders for recurring bills, subscriptions, and EMIs with smart notification alerts.</p>
+        </div>
+
+        <div class="feature-card scroll-animate delay-4">
+          <div class="feature-icon cyan">📄</div>
+          <h3>Reports & Export</h3>
+          <p>Generate detailed financial reports for any period. Export your data as PDF, CSV, or Excel for tax filing and record keeping.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Why Choose Us Section
+       ============================================================ -->
+  <section class="why-section" id="why">
+    <div class="container-landing">
+      <div class="why-grid">
+        <div class="why-visual scroll-animate">
+          <div class="why-card-stack">
+            <div class="why-stack-card">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="kpi-icon secondary">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                </div>
+                <div>
+                  <div class="text-xs" style="color:var(--color-text-tertiary)">Total Savings</div>
+                  <div class="font-bold text-xl" style="color:var(--color-secondary-500)">$8,450</div>
+                </div>
+              </div>
+              <div class="progress-bar" style="height:6px">
+                <div class="progress-fill success" style="width:72%"></div>
+              </div>
+            </div>
+
+            <div class="why-stack-card">
+              <div class="flex items-center gap-3">
+                <span style="font-size:2rem">🏆</span>
+                <div>
+                  <div class="font-semibold">Financial Health</div>
+                  <div class="badge badge-secondary">Excellent — 92/100</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="why-stack-card">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold">Monthly Budget</span>
+                <span class="badge badge-primary">On Track</span>
+              </div>
+              <div class="progress-bar" style="height:6px">
+                <div class="progress-fill" style="width:58%"></div>
+              </div>
+              <div class="text-xs mt-4" style="color:var(--color-text-tertiary)">$2,320 of $4,000 spent</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="why-content scroll-animate delay-1">
+          <div class="section-header" style="text-align:left;margin:0 0 var(--space-10);">
+            <span class="section-badge">🚀 Why Choose Us</span>
+            <h2>Built for <span class="text-gradient">Modern Finance</span></h2>
+            <p>We combine beautiful design with powerful functionality to make managing money actually enjoyable.</p>
+          </div>
+
+          <div class="why-list">
+            <div class="why-item">
+              <div class="why-item-icon">🔒</div>
+              <div>
+                <h4>Bank-Level Security</h4>
+                <p>Your financial data is encrypted and protected with enterprise-grade security protocols.</p>
+              </div>
+            </div>
+
+            <div class="why-item">
+              <div class="why-item-icon">⚡</div>
+              <div>
+                <h4>Lightning Fast</h4>
+                <p>Optimized for speed. Track expenses, check budgets, and view analytics in milliseconds.</p>
+              </div>
+            </div>
+
+            <div class="why-item">
+              <div class="why-item-icon">📱</div>
+              <div>
+                <h4>Works Everywhere</h4>
+                <p>Fully responsive design that works seamlessly on desktop, tablet, and mobile devices.</p>
+              </div>
+            </div>
+
+            <div class="why-item">
+              <div class="why-item-icon">🤖</div>
+              <div>
+                <h4>AI-Powered Insights</h4>
+                <p>Get intelligent recommendations based on your spending patterns and financial goals.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Testimonials Section
+       ============================================================ -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="container-landing">
+      <div class="section-header scroll-animate">
+        <span class="section-badge">💬 Testimonials</span>
+        <h2>Loved by <span class="text-gradient">Thousands</span></h2>
+        <p>See what our users are saying about how ExpenseFlow AI transformed their finances.</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card scroll-animate">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"ExpenseFlow AI completely changed how I manage my money. The budget alerts have helped me save $300 more per month. The dashboard is gorgeous and so intuitive."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background: linear-gradient(135deg, #2563EB, #3B82F6);">S</div>
+            <div>
+              <div class="testimonial-name">Sarah Mitchell</div>
+              <div class="testimonial-role">Product Designer</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card scroll-animate delay-1">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"The analytics dashboard is like having a personal CFO. I can see exactly where my money goes each month and the savings goals feature keeps me motivated."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background: linear-gradient(135deg, #10B981, #34D399);">M</div>
+            <div>
+              <div class="testimonial-name">Michael Chen</div>
+              <div class="testimonial-role">Software Engineer</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card scroll-animate delay-2">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Best expense tracker I've ever used. Clean, fast, and beautifully designed. The bill reminders alone have saved me from late payment fees multiple times."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="background: linear-gradient(135deg, #F59E0B, #FBBF24);">A</div>
+            <div>
+              <div class="testimonial-name">Aisha Patel</div>
+              <div class="testimonial-role">Freelance Writer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Pricing Section
+       ============================================================ -->
+  <section class="pricing-section" id="pricing">
+    <div class="container-landing">
+      <div class="section-header scroll-animate">
+        <span class="section-badge">💎 Pricing</span>
+        <h2>Simple, <span class="text-gradient">Transparent</span> Pricing</h2>
+        <p>Start for free. Upgrade when you're ready for more power.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Free -->
+        <div class="pricing-card scroll-animate">
+          <div class="pricing-plan">Free</div>
+          <div class="pricing-price">
+            <span class="currency">$</span>0
+            <span class="period">/month</span>
+          </div>
+          <p class="pricing-description">Perfect for getting started with basic expense tracking.</p>
+          <div class="pricing-features">
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Up to 50 transactions/month
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              5 expense categories
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Basic analytics
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Monthly reports
+            </div>
+          </div>
+          <a href="pages/register.html" class="btn btn-outline btn-block btn-lg">Get Started</a>
+        </div>
+
+        <!-- Pro (Popular) -->
+        <div class="pricing-card popular scroll-animate delay-1">
+          <div class="pricing-plan">Pro</div>
+          <div class="pricing-price">
+            <span class="currency">$</span>9
+            <span class="period">/month</span>
+          </div>
+          <p class="pricing-description">Everything you need for complete financial control.</p>
+          <div class="pricing-features">
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Unlimited transactions
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              All 14 categories
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Advanced analytics & charts
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Budget planner
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Savings goals
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Export PDF, CSV, Excel
+            </div>
+          </div>
+          <a href="pages/register.html" class="btn btn-primary btn-block btn-lg">Start Free Trial</a>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="pricing-card scroll-animate delay-2">
+          <div class="pricing-plan">Enterprise</div>
+          <div class="pricing-price">
+            <span class="currency">$</span>29
+            <span class="period">/month</span>
+          </div>
+          <p class="pricing-description">For teams and businesses needing advanced features.</p>
+          <div class="pricing-features">
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Everything in Pro
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Multi-user access
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              AI-powered insights
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              API access
+            </div>
+            <div class="pricing-feature">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Priority support
+            </div>
+          </div>
+          <a href="pages/register.html" class="btn btn-outline btn-block btn-lg">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FAQ Section
+       ============================================================ -->
+  <section class="faq-section" id="faq">
+    <div class="container-landing">
+      <div class="section-header scroll-animate">
+        <span class="section-badge">❓ FAQ</span>
+        <h2>Frequently Asked <span class="text-gradient">Questions</span></h2>
+        <p>Everything you need to know about ExpenseFlow AI.</p>
+      </div>
+
+      <div class="faq-container">
+        <div class="accordion scroll-animate" id="faq-accordion">
+          <div class="accordion-item active">
+            <button class="accordion-trigger" aria-expanded="true">
+              Is ExpenseFlow AI free to use?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-content" style="max-height: 200px;">
+              <div class="accordion-content-inner">
+                Yes! Our Free plan lets you track up to 50 transactions per month with basic analytics. You can upgrade to Pro or Enterprise for unlimited access and advanced features at any time.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" aria-expanded="false">
+              Is my financial data secure?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-content-inner">
+                Absolutely. We use bank-level 256-bit AES encryption for all data. Your financial information is never shared with third parties, and we follow GDPR and SOC 2 compliance standards.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" aria-expanded="false">
+              Can I export my data?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-content-inner">
+                Yes! Pro and Enterprise users can export their data in PDF, CSV, and Excel formats. You can generate daily, weekly, monthly, or custom date range reports at any time.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" aria-expanded="false">
+              Does it work on mobile?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-content-inner">
+                ExpenseFlow AI is fully responsive and works beautifully on all devices — desktop, tablet, and mobile. Track expenses on the go from any modern web browser.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" aria-expanded="false">
+              Can I connect my bank account?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-content-inner">
+                Bank connectivity is coming soon to our Pro and Enterprise plans. Currently, you can manually add transactions or import them via CSV. We'll support 10,000+ financial institutions.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" aria-expanded="false">
+              How do I cancel my subscription?
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-content-inner">
+                You can cancel your subscription anytime from your account Settings page. There are no cancellation fees or long-term contracts. Your data will be preserved for 30 days after cancellation.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CTA Section
+       ============================================================ -->
+  <section class="cta-section">
+    <div class="container-landing">
+      <div class="cta-card scroll-animate">
+        <h2>Ready to Take Control of Your Finances?</h2>
+        <p>Join 25,000+ users who are already saving smarter with ExpenseFlow AI. Start your free trial today.</p>
+        <div class="cta-actions">
+          <a href="pages/register.html" class="btn btn-white btn-xl">Get Started Free</a>
+          <a href="pages/dashboard.html" class="btn btn-outline-white btn-xl">View Demo Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       Footer
+       ============================================================ -->
+  <footer class="landing-footer" role="contentinfo">
+    <div class="container-landing">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo">
+            <div class="nav-logo-icon">E</div>
+            <span>ExpenseFlow <span class="text-gradient">AI</span></span>
+          </a>
+          <p>Intelligent personal finance management that helps you track, save, and grow your wealth.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Twitter">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+            </a>
+            <a href="#" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            </a>
+            <a href="#" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-column">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="pages/dashboard.html">Demo</a>
+          <a href="#faq">FAQ</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>Company</h4>
+          <a href="#">About Us</a>
+          <a href="#">Blog</a>
+          <a href="#">Careers</a>
+          <a href="#">Contact</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>Legal</h4>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Cookie Policy</a>
+          <a href="#">Security</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 ExpenseFlow AI. All rights reserved.</span>
+        <div class="footer-bottom-links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>
