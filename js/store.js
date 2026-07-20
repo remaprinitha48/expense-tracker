@@ -59,10 +59,19 @@ const Store = (() => {
     return localStorage.getItem('ef_active_user_id') || 'u1';
   };
 
+  const getApiBaseUrl = () => {
+    if (typeof window === 'undefined') return '';
+    if (window.location.protocol === 'file:' || (window.location.port !== '3000' && window.location.port !== '')) {
+      return 'http://localhost:3000';
+    }
+    return '';
+  };
+
   /* ---------- API Services ---------- */
   const loadFromAPI = async () => {
     try {
       const activeUserId = getActiveUserId();
+      const baseUrl = getApiBaseUrl();
       const endpoints = [
         '/api/user',
         '/api/settings',
@@ -75,7 +84,7 @@ const Store = (() => {
       ];
 
       const [user, settings, expenses, income, budgets, goals, bills, notifications] = await Promise.all(
-        endpoints.map(url => fetch(url, {
+        endpoints.map(url => fetch(baseUrl + url, {
           headers: { 'X-User-Id': activeUserId }
         }).then(res => {
           if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
@@ -105,6 +114,7 @@ const Store = (() => {
   const syncWriteToAPI = (endpoint, method, data = null) => {
     if (!apiMode) return;
     const activeUserId = getActiveUserId();
+    const baseUrl = getApiBaseUrl();
     
     const options = {
       method,
@@ -117,7 +127,7 @@ const Store = (() => {
       options.body = JSON.stringify(data);
     }
 
-    fetch(endpoint, options).catch(err => {
+    fetch(baseUrl + endpoint, options).catch(err => {
       console.error(`Failed to sync write to API [${method} ${endpoint}]:`, err);
     });
   };
@@ -558,6 +568,7 @@ const Store = (() => {
   return {
     init,
     isReady,
+    getApiBaseUrl,
     expenses,
     income,
     budgets,

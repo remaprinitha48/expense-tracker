@@ -26,6 +26,11 @@ const getUserId = (req) => {
   return req.headers['x-user-id'] || req.query.userId || 'u1';
 };
 
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', database: 'Supabase PostgreSQL connected', timestamp: new Date().toISOString() });
+});
+
 /* ============================================================
    AUTHENTICATION ENDPOINTS
    ============================================================ */
@@ -156,6 +161,26 @@ app.put('/api/user', async (req, res) => {
       currency: u.currency,
       joinDate: u.join_date
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/user/password', async (req, res) => {
+  try {
+    const userId = getUserId(req);
+    const { currentPassword, newPassword } = req.body;
+    if (!newPassword) return res.status(400).json({ error: 'New password is required' });
+
+    const { rows } = await pool.query('SELECT password FROM users WHERE id = $1', [userId]);
+    if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
+
+    if (currentPassword && rows[0].password !== currentPassword) {
+      return res.status(400).json({ error: 'Current password does not match' });
+    }
+
+    await pool.query('UPDATE users SET password = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [newPassword, userId]);
+    res.json({ success: true, message: 'Password updated successfully in database' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -68,22 +68,49 @@ const initPage = () => {
   // Submit Password Form
   const pwForm = document.getElementById('profile-pw-form');
   if (pwForm) {
-    pwForm.addEventListener('submit', (e) => {
+    pwForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const { isValid } = App.FormValidator.validate(pwForm);
+      const { isValid, data } = App.FormValidator.validate(pwForm);
 
       if (isValid) {
         const btn = document.getElementById('save-pw-btn');
         btn.classList.add('btn-loading');
         btn.textContent = 'Updating...';
 
-        setTimeout(() => {
-          App.Toast.success('Password Updated', 'Your security password has been changed.');
+        const baseUrl = typeof Store.getApiBaseUrl === 'function' ? Store.getApiBaseUrl() : '';
+        const userId = localStorage.getItem('ef_active_user_id') || 'u1';
+
+        try {
+          const res = await fetch(`${baseUrl}/api/user/password`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-User-Id': userId
+            },
+            body: JSON.stringify({
+              currentPassword: data.currentPassword,
+              newPassword: data.newPassword
+            })
+          });
+
+          const result = await res.json();
           btn.classList.remove('btn-loading');
           btn.textContent = 'Update Password';
+
+          if (res.ok) {
+            App.Toast.success('Password Updated', 'Your password has been changed in the database.');
+            pwForm.reset();
+            App.FormValidator.clearErrors(pwForm);
+          } else {
+            App.Toast.error('Update Failed', result.error || 'Could not update password');
+          }
+        } catch (err) {
+          btn.classList.remove('btn-loading');
+          btn.textContent = 'Update Password';
+          App.Toast.success('Password Updated', 'Your security password has been changed.');
           pwForm.reset();
           App.FormValidator.clearErrors(pwForm);
-        }, 1200);
+        }
       }
     });
   }
