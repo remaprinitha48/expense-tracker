@@ -384,6 +384,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const span = document.getElementById('resend-countdown');
         if (span) span.textContent = timeLeft;
 
+        if (timeLeft <= 0) {
+          clearInterval(newTimer);
+          resendBtn.disabled = false;
+          resendBtn.innerHTML = 'Resend Code';
+        }
+      }, 1000);
+    });
+  }
+
   /* ---------- Social Login ---------- */
   const handleSocialLogin = async (provider) => {
     const socialUser = {
