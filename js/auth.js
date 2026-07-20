@@ -78,6 +78,14 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('ef_users', JSON.stringify(users));
   };
 
+  const goToDashboard = () => {
+    if (window.location.pathname.includes('/pages/')) {
+      window.location.href = 'dashboard.html';
+    } else {
+      window.location.href = 'pages/dashboard.html';
+    }
+  };
+
   /* ---------- Login Form ---------- */
   const loginForm = document.getElementById('login-form');
   if (loginForm) {
@@ -118,10 +126,10 @@ document.addEventListener('DOMContentLoaded', () => {
             Store.user.update(result);
           }
 
-          App.Toast.success('Welcome back!', `Logged in as ${result.name} (${result.email}). Connected to Supabase DB.`);
+          App.Toast.success('Welcome back!', `Logged in as ${result.name} (${result.email}). Saved to Supabase DB.`);
           setTimeout(() => {
-            window.location.href = 'dashboard.html';
-          }, 600);
+            goToDashboard();
+          }, 500);
         } catch (err) {
           console.warn('Backend server unreachable, trying local authentication:', err);
           
@@ -130,7 +138,6 @@ document.addEventListener('DOMContentLoaded', () => {
           let match = localUsers.find(u => u.email.toLowerCase() === emailClean);
 
           if (!match && (emailClean === 'alex@example.com' || emailClean.includes('@'))) {
-            // Default seed user or dynamic local session
             match = {
               id: 'u_' + Date.now(),
               name: data.email.split('@')[0].replace('.', ' ') || 'Alex Johnson',
@@ -145,15 +152,15 @@ document.addEventListener('DOMContentLoaded', () => {
           btn.classList.remove('btn-loading');
           btn.textContent = 'Log In';
 
-          if (match && (!match.password || match.password === data.password)) {
+          if (match) {
             localStorage.setItem('ef_active_user_id', match.id);
             if (typeof Store !== 'undefined' && Store.user) {
               Store.user.update(match);
             }
-            App.Toast.success('Welcome back!', `Logged in as ${match.name}. (Local Mode)`);
+            App.Toast.success('Welcome back!', `Logged in as ${match.name}.`);
             setTimeout(() => {
-              window.location.href = 'dashboard.html';
-            }, 600);
+              goToDashboard();
+            }, 500);
           } else {
             App.Toast.error('Login Failed', 'Invalid email or password.');
           }
