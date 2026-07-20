@@ -393,6 +393,15 @@ const App = (() => {
           errorEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> ${errorMessage}`;
           group.appendChild(errorEl);
         }
+
+        if (!input._hasErrorListener) {
+          input._hasErrorListener = true;
+          input.addEventListener('input', () => {
+            input.classList.remove('error');
+            const err = group?.querySelector('.form-error');
+            if (err) err.remove();
+          }, { once: true });
+        }
       } else if (input.value.trim()) {
         input.classList.add('success');
       }
