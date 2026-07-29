@@ -215,6 +215,22 @@ const App = (() => {
       this.bindMobileMenu();
       this.bindDropdowns();
       this.highlightCurrentPage();
+      this.updateSidebarUser();
+    },
+
+    updateSidebarUser() {
+      const user = typeof Store !== 'undefined' && Store.user ? Store.user.get() : null;
+      if (!user) return;
+
+      document.querySelectorAll('.sidebar-user-name').forEach(el => {
+        el.textContent = user.name || 'User';
+      });
+      document.querySelectorAll('.sidebar-user-email').forEach(el => {
+        el.textContent = user.email || '';
+      });
+      document.querySelectorAll('.sidebar-user-avatar').forEach(el => {
+        el.textContent = (user.name || 'U').charAt(0).toUpperCase();
+      });
     },
 
     bindSidebar() {
