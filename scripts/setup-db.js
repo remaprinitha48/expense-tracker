@@ -1,7 +1,7 @@
 require('dotenv').config();
 const { Client } = require('pg');
 
-const connectionString = process.env.DATABASE_URL || 'postgresql://postgres.vodkqjlbcmqzyopmxcgr:expense%20tracker%23%23@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres';
+const connectionString = process.env.DATABASE_URL || 'postgresql://postgres.vodkqjlbcmqzyopmxcgr:remaprintha%40143@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres';
 
 async function setup() {
   console.log('Connecting to Supabase PostgreSQL database...');

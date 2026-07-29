@@ -8,7 +8,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Supabase PostgreSQL connection
-const connectionString = process.env.DATABASE_URL || 'postgresql://postgres.vodkqjlbcmqzyopmxcgr:expense%20tracker%23%23@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres';
+const connectionString = process.env.DATABASE_URL || 'postgresql://postgres.vodkqjlbcmqzyopmxcgr:remaprintha%40143@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres';
 
 const pool = new Pool({
   connectionString,
