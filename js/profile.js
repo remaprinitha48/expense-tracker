@@ -33,15 +33,17 @@ const initPage = () => {
         btn.classList.add('btn-loading');
         btn.textContent = 'Saving...';
 
+        const currencyVal = document.getElementById('profile-currency').value;
+
         setTimeout(() => {
           Store.user.update({
             name: data.name,
             email: data.email,
-            currency: data.currency
+            currency: currencyVal
           });
 
           // Sync currency setting in configuration too
-          Store.settings.update({ currency: data.currency });
+          Store.settings.update({ currency: currencyVal });
 
           App.Toast.success('Saved', 'Profile information has been updated.');
           btn.classList.remove('btn-loading');

@@ -181,7 +181,13 @@ app.put('/api/user', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $5
       RETURNING *
-    `, [name, email, currency, avatar, userId]);
+    `, [
+      name !== undefined ? name : null,
+      email !== undefined ? email : null,
+      currency !== undefined ? currency : null,
+      avatar !== undefined ? avatar : null,
+      userId
+    ]);
     
     if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
     const u = rows[0];
@@ -268,7 +274,17 @@ app.put('/api/settings', async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
       WHERE user_id = $9
       RETURNING *
-    `, [theme, language, currency, notifications, emailNotifications, weeklyReport, budgetAlerts, dateFormat, userId]);
+    `, [
+      theme !== undefined ? theme : null,
+      language !== undefined ? language : null,
+      currency !== undefined ? currency : null,
+      notifications !== undefined ? notifications : null,
+      emailNotifications !== undefined ? emailNotifications : null,
+      weeklyReport !== undefined ? weeklyReport : null,
+      budgetAlerts !== undefined ? budgetAlerts : null,
+      dateFormat !== undefined ? dateFormat : null,
+      userId
+    ]);
     
     if (rows.length === 0) {
       // Create if not present
